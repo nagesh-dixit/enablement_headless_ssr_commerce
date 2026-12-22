@@ -51,10 +51,13 @@ export async function fetchCoveoStaticState<Definition extends AvailableCommerce
 
   // For recommendation engine definitions, we need to fetch the recommendations slots
   // This is done by creating an object with the slots as keys and setting them to enabled
-  const recommendationsToFetch = recommendationsSlots.reduce<Record<string, { enabled: boolean; productId?: string }>>((acc, slot) => {
-    acc[slot] = { enabled: true, ...(productId && { productId }) };
-    return acc;
-  }, {});
+  const recommendationsToFetch = recommendationsSlots.reduce<Record<string, { enabled: boolean; productId?: string }>>(
+    (acc, slot) => {
+      acc[slot] = { enabled: true, ...(productId && { productId }) };
+      return acc;
+    },
+    {},
+  );
 
   // Fetches the static state of the app with initial state (when applicable)
   const staticState = await engineDefinition[definition].fetchStaticState({

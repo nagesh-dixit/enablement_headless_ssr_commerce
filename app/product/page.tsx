@@ -41,7 +41,9 @@ export default async function ProductPage({
 
   const { product, hasError } = await findProduct(productId, nameHint);
   if (!product) {
-    return <ProductMessage title={hasError ? "We could not load this product. Please try again." : "Product not found"} />;
+    return (
+      <ProductMessage title={hasError ? "We could not load this product. Please try again." : "Product not found"} />
+    );
   }
 
   const { navigatorContext, staticState } = await fetchCoveoStaticState("standaloneEngineDefinition");

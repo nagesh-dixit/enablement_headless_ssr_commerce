@@ -31,7 +31,13 @@ export default function SearchBox() {
       router.push(url);
       standaloneSearchBox.methods?.afterRedirection();
     }
-  }, [standaloneSearchBox.state.redirectTo, standaloneSearchBox.state.value, router, standaloneSearchBox.methods, recentQueriesList.methods]);
+  }, [
+    standaloneSearchBox.state.redirectTo,
+    standaloneSearchBox.state.value,
+    router,
+    standaloneSearchBox.methods,
+    recentQueriesList.methods,
+  ]);
 
   const onSearchBoxInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     standaloneSearchBox.methods?.updateText(e.target.value);
@@ -110,7 +116,11 @@ export default function SearchBox() {
         >
           <div className="flex justify-between items-center mb-2">
             <h3 className="text-sm font-medium text-gray-900">Recent searches</h3>
-            <button type="button" onClick={clearRecent} className="text-sm text-blue-600 hover:underline cursor-pointer">
+            <button
+              type="button"
+              onClick={clearRecent}
+              className="text-sm text-blue-600 hover:underline cursor-pointer"
+            >
               Clear
             </button>
           </div>

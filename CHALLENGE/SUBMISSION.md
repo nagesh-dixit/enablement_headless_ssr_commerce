@@ -3,6 +3,7 @@
 ## Design notes
 
 **Providers**
+
 - Product page: the Add to Cart button and product-view event are inside `StandaloneProvider` (cart and product view need no result list). The carousel is inside `RecommendationProvider`, the only one that supports recommendation slots.
 - Recent searches: `StandaloneProvider` (the header search box).
 - Summary, breadcrumb manager and no-results state: `SearchProvider` and `ListingProvider`.
@@ -17,22 +18,24 @@
 
 ## Merchandising Hub rules for Backpacks
 
-| Rule | Products (`ec_product_id`) |
-| --- | --- |
-| Include | `ec_category` contains `Skis & Boards\|Parts & Accessories\|Backpack` |
-| Pin first | `CBBP_53EE_BK` (AdventurePro Backpack; not "Adventure Pro Backpack") |
-| Boost | `OVBP_DFF6_BL`, `OVBP_DFF6_WH`, `DKBP_BAD9_BL`, `DKBP_82C9_WH` |
-| Bury | `BUBP_3585_RD`, `TLBP_1F6F_GY`, `TLBP_1F6F_BK`, `CBBP_7599_GN`, `CBBP_3013_GN` |
+| Rule      | Products (`ec_product_id`)                                                     |
+| --------- | ------------------------------------------------------------------------------ |
+| Include   | `ec_category` contains `Skis & Boards\|Parts & Accessories\|Backpack`          |
+| Pin first | `CBBP_53EE_BK` (AdventurePro Backpack; not "Adventure Pro Backpack")           |
+| Boost     | `OVBP_DFF6_BL`, `OVBP_DFF6_WH`, `DKBP_BAD9_BL`, `DKBP_82C9_WH`                 |
+| Bury      | `BUBP_3585_RD`, `TLBP_1F6F_GY`, `TLBP_1F6F_BK`, `CBBP_7599_GN`, `CBBP_3013_GN` |
 
 ## Checklist
 
 ### Setup
+
 - [ ] `.env` uses my own organization ID, access token and tracking ID (Network tab: run a search and check the request URL and events)
 - [ ] `ndixit@coveo.com` invited as `Administrator`
 - [ ] Listing page and recommendation slot published, IDs in `.env.example`
 - [ ] `npm run lint` and `npm run build` pass
 
 ### Features
+
 - [ ] **Task 1: product page**
   1. On the home page, click a product. Expect image, name, brand, price, description, breadcrumb from Home and Add to cart.
   2. Reload and open View page source: name and price are in the HTML.

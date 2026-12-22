@@ -22,7 +22,8 @@ import { RecommendationSlot, recommendationSlots } from "./recommendations";
 const recommendationControllers = Object.fromEntries(
   Object.entries(recommendationSlots).map(([key, slotId]) => [
     key,
-    defineRecommendations({ options: { slotId: slotId! } }),
+    // A missing env var must not break every other slot; unconfigured slots are never requested.
+    defineRecommendations({ options: { slotId: slotId || `unconfigured-${key}` } }),
   ]),
 ) as Record<RecommendationSlot, ReturnType<typeof defineRecommendations>>;
 

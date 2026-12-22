@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import AddToCartButton from "@/components/cart/add-to-cart-button";
 import ProductView from "@/components/product-view";
+import RecommendationSlots from "@/components/recommendations/recommendation-slots";
 import { StandaloneProvider } from "@/components/providers/providers";
 import { fetchCoveoStaticState } from "@/lib/fetch-coveo-static-state";
 import { findProduct } from "@/lib/find-product";
@@ -91,6 +92,8 @@ export default async function ProductPage({
           </StandaloneProvider>
         </div>
       </div>
+
+      <RecommendationSlots slots={["viewedTogetherPdp"]} url="/product" productId={productId} />
     </div>
   );
 }

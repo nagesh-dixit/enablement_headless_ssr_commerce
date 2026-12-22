@@ -15,6 +15,7 @@ import {
   definePagination,
   defineProductView,
   defineRecentQueriesList,
+  defineBreadcrumbManager,
   ContextState,
 } from "@coveo/headless-react/ssr-commerce";
 import { RecommendationSlot, recommendationSlots } from "./recommendations";
@@ -56,6 +57,7 @@ export default {
     cart: defineCart(),
     context: defineContext(),
     summary: defineSummary(),
+    breadcrumbManager: defineBreadcrumbManager(),
     productList: defineProductList(),
     searchBox: defineSearchBox(),
     standaloneSearchBox: defineStandaloneSearchBox({

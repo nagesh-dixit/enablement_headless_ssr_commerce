@@ -1,78 +1,70 @@
 import Link from "next/link";
-import Image from "next/image";
 import "./globals.css";
-import { Suspense } from "react";
-import CartLink from "@/components/cart/cart-link";
+import { StandaloneProvider } from "@/components/providers/providers";
 import SearchBox from "@/components/search-box";
-import SiteFooter from "@/components/site-footer";
-import { categoryHref, headerCategories } from "@/lib/store-nav";
-import { MockServerCartProvider } from "@/components/providers/server-cart-provider";
+import CartLink from "@/components/cart/cart-link";
+import Image from "next/image";
+import { fetchCoveoStaticState } from "@/lib/fetch-coveo-static-state";
+import { MockServerCartProvider } from "@/components/providers/providers";
+import { listings } from "@/lib/listings";
 
 export const metadata = {
-  title: "Barca Sports Store",
-  description: "Next.js storefront backed by a mock PIM API, used for Coveo commerce enablement exercises",
+  title: "Headless SSR examples",
+  description: "Examples of using @coveo/headless-react/ssr-commerce",
 };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const { staticState, navigatorContext } = await fetchCoveoStaticState("standaloneEngineDefinition");
+
   return (
     <html lang="en">
       <body className="app-body">
         <MockServerCartProvider>
-          <div className="bg-blue-950 text-white text-sm text-center py-2 px-4">
-            Free shipping on orders over $99 · 30-day returns ·{" "}
-            <Link href="/products" className="underline underline-offset-2 hover:text-blue-200">
-              Shop now
-            </Link>
-          </div>
-
           <header className="sticky top-0 z-50 bg-white shadow-md">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-              <div className="flex justify-between items-center h-16 gap-4">
-                <Link href="/" className="flex items-center shrink-0">
-                  <Image
-                    src="/Coveo_Horizontal_Blue.svg"
-                    alt="Coveo Logo"
-                    width={120}
-                    height={30}
-                    className="h-8 w-auto"
-                  />
-                </Link>
-
-                <div className="flex-1 max-w-xl">
-                  {/* Basic search box backed by the PIM API. TODO (exercises 1 and 2): replace with a Coveo search box. */}
-                  <Suspense>
-                    <SearchBox />
-                  </Suspense>
+              <div className="flex justify-between items-center h-16">
+                <div className="flex items-center">
+                  <Link
+                    href="/"
+                    className="flex items-center gap-2 text-blue-600 font-bold text-xl hover:text-blue-800 transition-colors"
+                  >
+                    <Image
+                      src="/Coveo_Horizontal_Blue.svg"
+                      alt="Coveo Logo"
+                      width={120}
+                      height={30}
+                      className="h-8 w-auto"
+                    />
+                  </Link>
                 </div>
 
-                <div className="flex items-center justify-end w-12">
+                <nav className="hidden md:flex items-center space-x-8">
+                  {listings.map(({ slug, label }) => (
+                    <Link
+                      key={slug}
+                      href={`/listing/${slug}`}
+                      className="text-gray-700 font-medium hover:text-blue-600 transition-colors duration-200"
+                    >
+                      {label}
+                    </Link>
+                  ))}
+                </nav>
+
+                <div className="flex-1 max-w-md mx-4">
+                  <div className="bg-white rounded-lg p-1 transition-all duration-200">
+                    <StandaloneProvider staticState={staticState} navigatorContext={navigatorContext.marshal}>
+                      <SearchBox />
+                    </StandaloneProvider>
+                  </div>
+                </div>
+
+                <div className="flex items-center justify-end w-20">
                   <CartLink />
                 </div>
               </div>
-
-              <nav
-                aria-label="Categories"
-                className="hidden md:flex items-center gap-8 h-11 border-t border-gray-100 text-sm"
-              >
-                <Link href="/products" className="font-semibold text-gray-900 hover:text-blue-600">
-                  All Products
-                </Link>
-                {headerCategories.map((category) => (
-                  <Link
-                    key={category.label}
-                    href={categoryHref(category.query)}
-                    className="text-gray-700 hover:text-blue-600 transition-colors"
-                  >
-                    {category.label}
-                  </Link>
-                ))}
-              </nav>
             </div>
           </header>
-
-          <main className="min-h-[60vh]">{children}</main>
-
-          <SiteFooter />
+          <div className="p-8">{children}</div>
         </MockServerCartProvider>
       </body>
     </html>

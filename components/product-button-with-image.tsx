@@ -1,5 +1,6 @@
 import { Product, ProductList, Recommendations } from "@coveo/headless-react/ssr-commerce";
 import Image from "next/image";
+import { productUrl } from "@/lib/product-url";
 import { useRouter } from "next/navigation";
 import AddToCartButton from "./cart/add-to-cart-button";
 
@@ -15,7 +16,7 @@ export default function ProductButtonWithImage({ methods, product, compact = fal
 
   const onProductClick = (product: Product) => {
     methods?.interactiveProduct({ options: { product } }).select();
-    router.push(`/product?id=${product.ec_product_id}&name=${product.ec_name}&price=${product.ec_price}`);
+    router.push(productUrl(product));
   };
 
   return (

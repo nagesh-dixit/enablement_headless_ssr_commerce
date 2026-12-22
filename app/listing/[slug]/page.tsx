@@ -2,6 +2,7 @@ import FacetGenerator from "@/components/facets/facet-generator";
 import Pagination from "@/components/pagination";
 import ParameterManager from "@/components/parameter-manager";
 import ProductList from "@/components/product-list";
+import ResultsArea from "@/components/results-area";
 import { ListingProvider } from "@/components/providers/providers";
 import Sort from "@/components/sort";
 import { fetchCoveoStaticState } from "@/lib/fetch-coveo-static-state";
@@ -31,13 +32,15 @@ export default async function ListingPage({
             <FacetGenerator />
           </aside>
           <main className="order-2 lg:col-span-3">
-            <div className="mb-4 flex justify-end">
-              <Sort />
-            </div>
-            <ProductList />
-            <div className="mt-6 flex justify-end">
-              <Pagination />
-            </div>
+            <ResultsArea>
+              <div className="mb-4 flex justify-end">
+                <Sort />
+              </div>
+              <ProductList />
+              <div className="mt-6 flex justify-end">
+                <Pagination />
+              </div>
+            </ResultsArea>
           </main>
         </div>
       </div>

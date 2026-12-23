@@ -14,6 +14,7 @@ import {
   defineSort,
   definePagination,
   defineProductView,
+  defineBreadcrumbManager,
   defineRecentQueriesList,
   ContextState,
 } from "@coveo/headless-react/ssr-commerce";
@@ -63,6 +64,7 @@ export default {
     instantProducts: defineInstantProducts(),
     parameterManager: defineParameterManager(),
     facetGenerator: defineFacetGenerator(),
+    breadcrumbManager: defineBreadcrumbManager(),
     sort: defineSort(),
     pagination: definePagination(),
     productView: defineProductView(),

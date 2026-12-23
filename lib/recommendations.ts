@@ -5,6 +5,11 @@
 export const recommendationSlots = {
   alsoBoughtCart: process.env.NEXT_PUBLIC_COVEO_SLOT_ID_ALSO_BOUGHT_CART,
   mostPurchasedHome: process.env.NEXT_PUBLIC_COVEO_SLOT_ID_MOST_PURCHASED_HOME,
+  // Product page slot. Seeded with the viewed product, see lib/pdp-recommendations.ts.
+  recommendedForYou: process.env.NEXT_PUBLIC_COVEO_SLOT_ID_RECOMMENDED_FOR_YOU,
 } as const;
 
 export type RecommendationSlot = keyof typeof recommendationSlots;
+
+// A slot is only usable when its env var is set; unconfigured slots are skipped instead of crashing the app.
+export const isSlotConfigured = (slot: RecommendationSlot) => Boolean(recommendationSlots[slot]);

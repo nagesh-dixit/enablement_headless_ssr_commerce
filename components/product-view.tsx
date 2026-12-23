@@ -1,10 +1,15 @@
 "use client";
 
 import { useProductView } from "@/lib/commerce-engine";
-import { Product } from "@coveo/relay-event-types";
 import { useEffect, useRef } from "react";
 
-export default function ProductView(product: Product) {
+interface ProductViewProps {
+  productId: string;
+  name: string;
+  price: number;
+}
+
+export default function ProductView(product: ProductViewProps) {
   const productView = useProductView();
   const productViewEventEmitted = useRef(false);
 

@@ -3,6 +3,7 @@ import Pagination from "@/components/pagination";
 import ParameterManager from "@/components/parameter-manager";
 import ProductList from "@/components/product-list";
 import { ListingProvider } from "@/components/providers/providers";
+import ResultsSection from "@/components/results-section";
 import Sort from "@/components/sort";
 import { fetchCoveoStaticState } from "@/lib/fetch-coveo-static-state";
 import { buildParameterSerializer } from "@coveo/headless-react/ssr-commerce";
@@ -31,13 +32,15 @@ export default async function ListingPage({
             <FacetGenerator />
           </aside>
           <main className="order-2 lg:col-span-3">
-            <div className="mb-4 flex justify-end">
-              <Sort />
-            </div>
-            <ProductList />
-            <div className="mt-6 flex justify-end">
-              <Pagination />
-            </div>
+            <ResultsSection>
+              <div className="flex justify-end">
+                <Sort />
+              </div>
+              <ProductList />
+              <div className="flex justify-end">
+                <Pagination />
+              </div>
+            </ResultsSection>
           </main>
         </div>
       </div>

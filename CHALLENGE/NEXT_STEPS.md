@@ -1,4 +1,4 @@
-# Next steps: homework
+npm # Next steps: homework
 
 You now have a working Coveo Headless commerce storefront. This homework adds five features to it. Each one makes you use a part of Headless you have only read about so far.
 

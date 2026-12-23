@@ -29,6 +29,7 @@ export const {
   useCart,
   useContext,
   useSummary,
+  useBreadcrumbManager,
   useStandaloneSearchBox,
   useProductList,
   useInstantProducts,
@@ -38,4 +39,5 @@ export const {
   useSort,
   usePagination,
   useProductView,
+  useRecentQueriesList,
 } = engineDefinition.controllers;

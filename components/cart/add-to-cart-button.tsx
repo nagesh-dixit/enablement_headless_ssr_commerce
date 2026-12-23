@@ -9,9 +9,11 @@ import { useMockServerCartService } from "../providers/server-cart-provider";
 export interface AddToCartButtonProps {
   product: Product;
   methods?: Omit<Recommendations, "state" | "subscribe"> | Omit<ProductList, "state" | "subscribe"> | undefined;
+  /** "large" is used on the product page; cards keep the default. */
+  size?: "default" | "large";
 }
 
-export default function AddToCartButton({ product, methods }: AddToCartButtonProps) {
+export default function AddToCartButton({ product, methods, size = "default" }: AddToCartButtonProps) {
   const { addToCart, isLoading } = useMockServerCartService();
   const coveoHeadlessCart = useCart();
   const [isAdding, setIsAdding] = useState(false);
@@ -42,10 +44,10 @@ export default function AddToCartButton({ product, methods }: AddToCartButtonPro
       onClick={handleAddToCart}
       disabled={isAdding || isLoading}
       aria-label="Add to cart"
-      className="bg-gray-100 border border-gray-300 text-gray-700 hover:bg-blue-600 hover:text-white hover:border-blue-600 hover:shadow-md font-medium rounded-md transition-all duration-200 ease-in-out flex items-center cursor-pointer transform hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100 disabled:hover:bg-gray-100 disabled:hover:text-gray-700 disabled:hover:border-gray-300 py-0.5 px-2 text-xs"
+      className={`bg-gray-100 border border-gray-300 text-gray-700 hover:bg-blue-600 hover:text-white hover:border-blue-600 hover:shadow-md font-medium rounded-md transition-all duration-200 ease-in-out flex items-center cursor-pointer transform hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100 disabled:hover:bg-gray-100 disabled:hover:text-gray-700 disabled:hover:border-gray-300 ${size === "large" ? "py-3 px-6 text-base" : "py-0.5 px-2 text-xs"}`}
     >
-      <ShoppingCartIcon className="h-4 w-4 mr-1" />
-      {isAdding ? "Adding..." : "Add"}
+      <ShoppingCartIcon className={size === "large" ? "h-5 w-5 mr-2" : "h-4 w-4 mr-1"} />
+      {isAdding ? "Adding..." : size === "large" ? "Add to cart" : "Add"}
     </button>
   );
 }

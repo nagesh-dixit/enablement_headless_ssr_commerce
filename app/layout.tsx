@@ -23,7 +23,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           <header className="sticky top-0 z-50 bg-white shadow-md">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
               <div className="flex justify-between items-center h-16">
-                <div className="flex items-center">
+                <div className="flex shrink-0 items-center">
                   <Link
                     href="/"
                     className="flex items-center gap-2 text-blue-600 font-bold text-xl hover:text-blue-800 transition-colors"
@@ -38,7 +38,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
                   </Link>
                 </div>
 
-                <nav className="hidden md:flex items-center space-x-8">
+                <nav className="hidden md:flex flex-1 items-center justify-center gap-3 lg:gap-8 px-2 lg:px-6 text-sm lg:text-base whitespace-nowrap">
                   {listings.map(({ slug, label }) => (
                     <Link
                       key={slug}
@@ -50,7 +50,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
                   ))}
                 </nav>
 
-                <div className="flex-1 max-w-md mx-4">
+                <div className="w-full max-w-xs shrink-0 md:w-44 lg:w-80">
                   <div className="bg-white rounded-lg p-1 transition-all duration-200">
                     <StandaloneProvider staticState={staticState} navigatorContext={navigatorContext.marshal}>
                       <SearchBox />
@@ -58,7 +58,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
                   </div>
                 </div>
 
-                <div className="flex items-center justify-end w-20">
+                <div className="ml-3 flex w-12 shrink-0 items-center justify-end">
                   <CartLink />
                 </div>
               </div>

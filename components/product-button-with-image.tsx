@@ -15,7 +15,11 @@ export default function ProductButtonWithImage({ methods, product, compact = fal
 
   const onProductClick = (product: Product) => {
     methods?.interactiveProduct({ options: { product } }).select();
-    router.push(`/product?id=${product.ec_product_id}&name=${product.ec_name}&price=${product.ec_price}`);
+    const query = new URLSearchParams({
+      id: String(product.ec_product_id ?? product.permanentid),
+      name: product.ec_name ?? "",
+    });
+    router.push(`/product?${query}`);
   };
 
   return (

@@ -1,6 +1,9 @@
-import ProductView from "@/components/product-view";
+import ProductDetails from "@/components/product-details";
+import PdpRecommendations from "@/components/recommendations/pdp-recommendations";
 import { StandaloneProvider } from "@/components/providers/providers";
 import { fetchCoveoStaticState } from "@/lib/fetch-coveo-static-state";
+import { fetchProduct } from "@/lib/fetch-product";
+import Link from "next/link";
 
 export default async function ProductPage({
   searchParams,
@@ -8,31 +11,32 @@ export default async function ProductPage({
   searchParams: { [key: string]: string | string[] | undefined };
 }) {
   const productId = searchParams.id?.toString() || "";
-  const productName = searchParams.name?.toString() || "";
-  const productPrice = searchParams.price ? parseFloat(searchParams.price.toString()) : 0;
+  const nameHint = searchParams.name?.toString() || "";
+
+  const product = productId ? await fetchProduct(productId, nameHint) : null;
+
+  if (!product) {
+    return (
+      <div className="container mx-auto px-4 py-8">
+        <h1 className="mb-2 text-2xl font-bold">Product not found</h1>
+        <Link href="/" className="text-blue-700 underline">
+          Back to the store
+        </Link>
+      </div>
+    );
+  }
 
   const { navigatorContext, staticState } = await fetchCoveoStaticState("standaloneEngineDefinition");
 
+  // Standalone provider: gives the details component the product-view event and the Headless cart.
   return (
-    <div>
-      <h2>Product Page </h2>
-      <br />
-      {productId ? (
-        <div>
-          <p>Product ID: {productId}</p>
-          {productName && <p>Product Name: {productName}</p>}
-          {productPrice > 0 && <p>Product Price: ${productPrice.toFixed(2)}</p>}
-        </div>
-      ) : (
-        <p>No product ID provided</p>
-      )}
-      <br />
-      This is a potential product page. The purpose of this page in the demo is to trigger a product view event.
-      <br />
-      In a real life scenario, this page would be populated using a PIM or CMS
-      <StandaloneProvider navigatorContext={navigatorContext.marshal} staticState={staticState}>
-        <ProductView productId={productId} name={productName} price={productPrice} />
-      </StandaloneProvider>
-    </div>
+    <StandaloneProvider navigatorContext={navigatorContext.marshal} staticState={staticState}>
+      <ProductDetails product={product} />
+      <div className="container mx-auto px-4 pb-8">
+        <PdpRecommendations productId={String(product.ec_product_id ?? product.permanentid)} />
+      </div>
+    </StandaloneProvider>
   );
 }
+
+export const dynamic = "force-dynamic";

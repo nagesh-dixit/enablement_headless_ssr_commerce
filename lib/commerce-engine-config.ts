@@ -7,6 +7,7 @@ import {
   defineRecommendations,
   defineContext,
   defineSummary,
+  defineBreadcrumbManager,
   defineStandaloneSearchBox,
   defineInstantProducts,
   defineParameterManager,
@@ -14,16 +15,16 @@ import {
   defineSort,
   definePagination,
   defineProductView,
+  defineRecentQueriesList,
   ContextState,
 } from "@coveo/headless-react/ssr-commerce";
 import { RecommendationSlot, recommendationSlots } from "./recommendations";
 
 // One recommendations controller per slot declared in lib/recommendations.ts.
 const recommendationControllers = Object.fromEntries(
-  Object.entries(recommendationSlots).map(([key, slotId]) => [
-    key,
-    defineRecommendations({ options: { slotId: slotId! } }),
-  ]),
+  Object.entries(recommendationSlots)
+    .filter(([, slotId]) => Boolean(slotId))
+    .map(([key, slotId]) => [key, defineRecommendations({ options: { slotId: slotId! } })]),
 ) as Record<RecommendationSlot, ReturnType<typeof defineRecommendations>>;
 
 export const defaultContext: {
@@ -43,7 +44,8 @@ export default {
     context: {
       ...defaultContext,
       view: {
-        url: process.env.NEXT_PUBLIC_COVEO_VIEW_URL!,
+        // An empty env value would fail schema validation, so fall back to the default storefront URL.
+        url: process.env.NEXT_PUBLIC_COVEO_VIEW_URL || "https://sports.barca.group",
       },
     },
     analytics: {
@@ -54,6 +56,7 @@ export default {
     cart: defineCart(),
     context: defineContext(),
     summary: defineSummary(),
+    breadcrumbManager: defineBreadcrumbManager(),
     productList: defineProductList(),
     searchBox: defineSearchBox(),
     standaloneSearchBox: defineStandaloneSearchBox({
@@ -65,6 +68,7 @@ export default {
     sort: defineSort(),
     pagination: definePagination(),
     productView: defineProductView(),
+    recentQueriesList: defineRecentQueriesList({ options: { maxLength: 5 } }),
     ...recommendationControllers,
   },
 } satisfies CommerceEngineDefinitionOptions;

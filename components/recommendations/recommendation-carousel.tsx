@@ -2,7 +2,8 @@
 
 import { engineDefinition } from "@/lib/commerce-engine";
 import { RecommendationSlot } from "@/lib/recommendations";
-import ProductButtonWithImage from "../product-button-with-image";
+import { Product } from "@coveo/headless-react/ssr-commerce";
+import ProductButtonWithImage, { ProductButtonWithImageProps } from "../product-button-with-image";
 import styles from "./recommendations.module.css";
 
 type RecommendationHook = `use${Capitalize<RecommendationSlot>}`;
@@ -12,13 +13,24 @@ type RecommendationHook = `use${Capitalize<RecommendationSlot>}`;
 export default function RecommendationCarousel({ slot }: { slot: RecommendationSlot }) {
   const hookName = `use${slot.charAt(0).toUpperCase()}${slot.slice(1)}` as RecommendationHook;
   const { state, methods } = engineDefinition.controllers[hookName]();
-  const products = state.products ?? [];
+  return <RecommendationCarouselView headline={state.headline} products={state.products ?? []} methods={methods} />;
+}
 
+// Presentational carousel, shared by the global slots and the product-page slot. Renders nothing when empty.
+export function RecommendationCarouselView({
+  headline,
+  products,
+  methods,
+}: {
+  headline: string;
+  products: Product[];
+  methods: ProductButtonWithImageProps["methods"];
+}) {
   if (products.length === 0) return null;
 
   return (
     <section className={styles.carousel}>
-      <h3 className={styles.headline}>{state.headline}</h3>
+      <h3 className={styles.headline}>{headline}</h3>
       <ul className={styles.carouselContainer}>
         {products.map((product) => (
           <li key={product.ec_product_id} className={styles.productCard}>

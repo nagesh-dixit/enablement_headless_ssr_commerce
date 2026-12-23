@@ -1,38 +1,63 @@
+import ProductDetails from "@/components/product-details";
 import ProductView from "@/components/product-view";
 import { StandaloneProvider } from "@/components/providers/providers";
 import { fetchCoveoStaticState } from "@/lib/fetch-coveo-static-state";
+import { Product } from "@coveo/headless-react/ssr-commerce";
+import Link from "next/link";
+
+export const dynamic = "force-dynamic";
+
+// There is no product database in this demo, so look the product up with a Coveo search on the server
+// and keep the result whose ec_product_id matches.
+async function findProduct(id: string, fallbackQuery?: string): Promise<Product | undefined> {
+  const queries = [id, ...(fallbackQuery ? [fallbackQuery] : [])];
+  for (const q of queries) {
+    try {
+      const { staticState } = await fetchCoveoStaticState("searchEngineDefinition", {
+        urlParameters: { q },
+        url: "https://sports.barca.group/search",
+      });
+      const products = staticState.controllers.productList.state.products;
+      const match = products.find((p) => p.ec_product_id === id || p.permanentid === id);
+      if (match) return match;
+    } catch (error) {
+      console.error("Product lookup failed:", error);
+    }
+  }
+  return undefined;
+}
 
 export default async function ProductPage({
   searchParams,
 }: {
   searchParams: { [key: string]: string | string[] | undefined };
 }) {
-  const productId = searchParams.id?.toString() || "";
-  const productName = searchParams.name?.toString() || "";
-  const productPrice = searchParams.price ? parseFloat(searchParams.price.toString()) : 0;
+  const id = searchParams.id?.toString().trim() || "";
+  // The name is only a search hint if searching by ID finds nothing; it's never displayed.
+  const nameHint = searchParams.name?.toString().trim() || undefined;
+
+  const product = id ? await findProduct(id, nameHint) : undefined;
+
+  if (!product) {
+    return (
+      <div className="container mx-auto px-4 py-16 text-center">
+        <h1 className="text-2xl font-bold mb-2">Product not found</h1>
+        <p className="text-gray-600 mb-6">We couldn&apos;t find the product you are looking for.</p>
+        <Link href="/" className="text-blue-600 hover:underline">
+          Back to the store
+        </Link>
+      </div>
+    );
+  }
 
   const { navigatorContext, staticState } = await fetchCoveoStaticState("standaloneEngineDefinition");
 
   return (
-    <div>
-      <h2>Product Page </h2>
-      <br />
-      {productId ? (
-        <div>
-          <p>Product ID: {productId}</p>
-          {productName && <p>Product Name: {productName}</p>}
-          {productPrice > 0 && <p>Product Price: ${productPrice.toFixed(2)}</p>}
-        </div>
-      ) : (
-        <p>No product ID provided</p>
-      )}
-      <br />
-      This is a potential product page. The purpose of this page in the demo is to trigger a product view event.
-      <br />
-      In a real life scenario, this page would be populated using a PIM or CMS
+    <>
       <StandaloneProvider navigatorContext={navigatorContext.marshal} staticState={staticState}>
-        <ProductView productId={productId} name={productName} price={productPrice} />
+        <ProductDetails product={product} />
+        <ProductView productId={id} name={product.ec_name ?? ""} price={product.ec_price ?? 0} />
       </StandaloneProvider>
-    </div>
+    </>
   );
 }

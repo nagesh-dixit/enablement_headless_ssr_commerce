@@ -1,5 +1,6 @@
 import ProductDetails from "@/components/product-details";
 import ProductView from "@/components/product-view";
+import RecommendationSlots from "@/components/recommendations/recommendation-slots";
 import { StandaloneProvider } from "@/components/providers/providers";
 import { fetchCoveoStaticState } from "@/lib/fetch-coveo-static-state";
 import { Product } from "@coveo/headless-react/ssr-commerce";
@@ -58,6 +59,11 @@ export default async function ProductPage({
         <ProductDetails product={product} />
         <ProductView productId={id} name={product.ec_name ?? ""} price={product.ec_price ?? 0} />
       </StandaloneProvider>
+      {/* Own provider: recommendation controllers only work with the recommendation engine. The slot is
+          seeded with the current product on the server; the carousel renders nothing if it returns no products. */}
+      <div className="container mx-auto px-4 pb-8">
+        <RecommendationSlots slots={["pdpViewedTogether"]} url="/product" productId={product.ec_product_id ?? id} />
+      </div>
     </>
   );
 }

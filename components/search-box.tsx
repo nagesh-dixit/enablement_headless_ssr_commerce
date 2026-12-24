@@ -1,23 +1,42 @@
 "use client";
 
-import { useInstantProducts, useStandaloneSearchBox } from "@/lib/commerce-engine";
+import { useInstantProducts, useRecentQueriesList, useStandaloneSearchBox } from "@/lib/commerce-engine";
 import { useEffect, useState } from "react";
 import InstantProducts from "./instant-product";
 import { useRouter } from "next/navigation";
+import { loadRecentSearches, saveRecentSearch } from "@/lib/recent-searches";
 
 export default function SearchBox() {
   const router = useRouter();
   const standaloneSearchBox = useStandaloneSearchBox();
   const instantProducts = useInstantProducts();
+  const recentQueriesList = useRecentQueriesList();
 
   const [isInputFocused, setIsInputFocused] = useState(false);
+  // The controller only keeps the list in memory, so restore it once it is hydrated.
+  useEffect(() => {
+    const saved = loadRecentSearches();
+    if (saved.length > 0) {
+      recentQueriesList.methods?.updateRecentQueries(saved);
+    }
+  }, [recentQueriesList.methods]);
   useEffect(() => {
     if (standaloneSearchBox.state.redirectTo === "/search") {
       const url = `${standaloneSearchBox.state.redirectTo}?q=${encodeURIComponent(standaloneSearchBox.state.value)}`;
+      const saved = saveRecentSearch(standaloneSearchBox.state.value);
+      if (saved.length > 0) {
+        recentQueriesList.methods?.updateRecentQueries(saved);
+      }
       router.push(url);
       standaloneSearchBox.methods?.afterRedirection();
     }
-  }, [standaloneSearchBox.state.redirectTo, standaloneSearchBox.state.value, router, standaloneSearchBox.methods]);
+  }, [
+    standaloneSearchBox.state.redirectTo,
+    standaloneSearchBox.state.value,
+    router,
+    standaloneSearchBox.methods,
+    recentQueriesList.methods,
+  ]);
 
   const onSearchBoxInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     standaloneSearchBox.methods?.updateText(e.target.value);

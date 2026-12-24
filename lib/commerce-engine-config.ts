@@ -14,7 +14,9 @@ import {
   defineSort,
   definePagination,
   defineProductView,
+  defineRecentQueriesList,
   ContextState,
+  defineBreadcrumbManager,
 } from "@coveo/headless-react/ssr-commerce";
 import { RecommendationSlot, recommendationSlots } from "./recommendations";
 
@@ -22,7 +24,8 @@ import { RecommendationSlot, recommendationSlots } from "./recommendations";
 const recommendationControllers = Object.fromEntries(
   Object.entries(recommendationSlots).map(([key, slotId]) => [
     key,
-    defineRecommendations({ options: { slotId: slotId! } }),
+    // A missing env var must not break every other slot; unconfigured slots are never requested.
+    defineRecommendations({ options: { slotId: slotId || `unconfigured-${key}` } }),
   ]),
 ) as Record<RecommendationSlot, ReturnType<typeof defineRecommendations>>;
 
@@ -54,6 +57,7 @@ export default {
     cart: defineCart(),
     context: defineContext(),
     summary: defineSummary(),
+    breadcrumbManager: defineBreadcrumbManager(),
     productList: defineProductList(),
     searchBox: defineSearchBox(),
     standaloneSearchBox: defineStandaloneSearchBox({
@@ -65,6 +69,7 @@ export default {
     sort: defineSort(),
     pagination: definePagination(),
     productView: defineProductView(),
+    recentQueriesList: defineRecentQueriesList({ options: { maxLength: 5 } }),
     ...recommendationControllers,
   },
 } satisfies CommerceEngineDefinitionOptions;

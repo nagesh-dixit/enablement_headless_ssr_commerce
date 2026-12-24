@@ -37,7 +37,7 @@ Open [http://localhost:3000](http://localhost:3000) with your browser to see the
 
 - `npm run dev` – Start the development server.
 - `npm run build` – Build the application for production.
-- `npm run start` – Start the production server.
+- `npm run start` – Build and start the production server.
 - `npm run lint` – Run ESLint.
 - `npm run format` – Format code using Prettier.
 

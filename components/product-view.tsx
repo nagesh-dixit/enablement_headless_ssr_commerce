@@ -9,10 +9,11 @@ export default function ProductView(product: Product) {
   const productViewEventEmitted = useRef(false);
 
   useEffect(() => {
-    if (productViewEventEmitted.current) {
+    // methods is undefined until hydration: do not mark the event as sent before it can be.
+    if (!productView.methods || productViewEventEmitted.current) {
       return;
     }
-    productView.methods?.view(product);
+    productView.methods.view(product);
     productViewEventEmitted.current = true;
   }, [productView, product]);
 

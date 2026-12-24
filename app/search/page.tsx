@@ -1,4 +1,5 @@
 import ProductList from "@/components/product-list";
+import ResultsArea from "@/components/results-area";
 import { SearchProvider } from "@/components/providers/providers";
 import FacetGenerator from "@/components/facets/facet-generator";
 import { buildParameterSerializer } from "@coveo/headless-react/ssr-commerce";
@@ -26,13 +27,15 @@ export default async function Search({ searchParams }: { searchParams: Promise<U
           </div>
 
           <div className="lg:col-span-3 order-2 lg:order-2">
-            <div className="flex justify-end mb-4">
-              <Sort />
-            </div>
-            <ProductList />
-            <div className="flex justify-end mt-6">
-              <Pagination />
-            </div>
+            <ResultsArea>
+              <div className="flex justify-end mb-4">
+                <Sort />
+              </div>
+              <ProductList />
+              <div className="flex justify-end mt-6">
+                <Pagination />
+              </div>
+            </ResultsArea>
           </div>
         </div>
       </div>

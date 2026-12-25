@@ -5,10 +5,19 @@ import RecommendationCarousel from "./recommendation-carousel";
 
 // Server component: fetches the given slots and renders a carousel for each, in order.
 // Usage: <RecommendationSlots slots={["alsoBoughtCart"]} url="/cart" />
-export default async function RecommendationSlots({ slots, url }: { slots: RecommendationSlot[]; url?: string }) {
+export default async function RecommendationSlots({
+  slots,
+  url,
+  productId,
+}: {
+  slots: RecommendationSlot[];
+  url?: string;
+  productId?: string;
+}) {
   const { staticState, navigatorContext } = await fetchCoveoStaticState("recommendationEngineDefinition", {
     recommendationsSlots: slots,
     url,
+    productId,
   });
 
   return (

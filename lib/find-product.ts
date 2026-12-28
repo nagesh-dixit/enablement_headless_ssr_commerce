@@ -1,6 +1,7 @@
 import { Product } from "@coveo/headless-react/ssr-commerce";
 import { fetchCoveoStaticState } from "./fetch-coveo-static-state";
 import { getProductId } from "./product";
+import { hasRequestFailed } from "./request-status";
 
 export type ProductLookup = { status: "found"; product: Product } | { status: "missing" } | { status: "failed" };
 
@@ -25,7 +26,7 @@ export async function findProduct(id: string, nameHint?: string): Promise<Produc
       const product = productList.state.products.find((candidate) => getProductId(candidate) === id);
 
       if (product) return { status: "found", product };
-      failed = failed || summary.state.hasError;
+      failed = failed || hasRequestFailed(summary.state);
     } catch (error) {
       console.error(`Product lookup failed for "${q}":`, error);
       failed = true;

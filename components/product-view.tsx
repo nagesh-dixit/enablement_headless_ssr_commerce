@@ -9,10 +9,11 @@ export default function ProductView(product: Product) {
   const productViewEventEmitted = useRef(false);
 
   useEffect(() => {
-    if (productViewEventEmitted.current) {
+    // Before hydration there is nothing to send the event with, so wait instead of marking it as sent.
+    if (productViewEventEmitted.current || !productView.methods) {
       return;
     }
-    productView.methods?.view(product);
+    productView.methods.view(product);
     productViewEventEmitted.current = true;
   }, [productView, product]);
 

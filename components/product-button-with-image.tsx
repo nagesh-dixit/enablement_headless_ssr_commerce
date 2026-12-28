@@ -1,6 +1,7 @@
 import { Product, ProductList, Recommendations } from "@coveo/headless-react/ssr-commerce";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
+import { getCurrentPrice, getProductHref } from "@/lib/product";
 import AddToCartButton from "./cart/add-to-cart-button";
 
 export interface ProductButtonWithImageProps {
@@ -15,7 +16,7 @@ export default function ProductButtonWithImage({ methods, product, compact = fal
 
   const onProductClick = (product: Product) => {
     methods?.interactiveProduct({ options: { product } }).select();
-    router.push(`/product?id=${product.ec_product_id}&name=${product.ec_name}&price=${product.ec_price}`);
+    router.push(getProductHref(product));
   };
 
   return (
@@ -52,7 +53,9 @@ export default function ProductButtonWithImage({ methods, product, compact = fal
         <div
           className={`mt-auto border-t ${compact ? "pt-2" : "pt-3"} border-gray-100 flex justify-between items-center`}
         >
-          <span className={`font-bold text-blue-900 ${compact ? "text-sm" : "text-lg"}`}>${product.ec_price}</span>
+          <span className={`font-bold text-blue-900 ${compact ? "text-sm" : "text-lg"}`}>
+            ${getCurrentPrice(product)}
+          </span>
           <AddToCartButton product={product} methods={methods} />
         </div>
       </div>

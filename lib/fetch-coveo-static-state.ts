@@ -24,12 +24,14 @@ export async function fetchCoveoStaticState<Definition extends AvailableCommerce
     url?: string;
     urlParameters?: CommerceSearchParameters;
     recommendationsSlots?: AvailableRecommendationsSlots;
+    /** Product that seeds the recommendations, for slots whose strategy needs one. */
+    recommendationsProductId?: string;
   } = {},
 ): Promise<{
   staticState: AvailableStaticState<Definition>;
   navigatorContext: NextJsNavigatorContext;
 }> {
-  const { recommendationsSlots, url, urlParameters } = {
+  const { recommendationsSlots, recommendationsProductId, url, urlParameters } = {
     ...defaultFetchCoveoStaticStateOptions,
     ...options,
   };
@@ -47,11 +49,15 @@ export async function fetchCoveoStaticState<Definition extends AvailableCommerce
   const items = await getCartItemsWithMetadata();
 
   // For recommendation engine definitions, we need to fetch the recommendations slots
-  // This is done by creating an object with the slots as keys and setting them to enabled
-  const recommendationsToFetch = recommendationsSlots.reduce<Record<string, { enabled: boolean }>>((acc, slot) => {
-    acc[slot] = { enabled: true };
-    return acc;
-  }, {});
+  // This is done by creating an object with the slots as keys and setting them to enabled.
+  // The definition merges `productId` with the slot ID, so each request can use a different product.
+  const recommendationsToFetch = recommendationsSlots.reduce<Record<string, { enabled: boolean; productId?: string }>>(
+    (acc, slot) => {
+      acc[slot] = { enabled: true, ...(recommendationsProductId && { productId: recommendationsProductId }) };
+      return acc;
+    },
+    {},
+  );
 
   // Fetches the static state of the app with initial state (when applicable)
   const staticState = await engineDefinition[definition].fetchStaticState({

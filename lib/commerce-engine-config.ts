@@ -14,16 +14,19 @@ import {
   defineSort,
   definePagination,
   defineProductView,
+  defineBreadcrumbManager,
+  defineRecentQueriesList,
   ContextState,
 } from "@coveo/headless-react/ssr-commerce";
 import { RecommendationSlot, recommendationSlots } from "./recommendations";
+import { MAX_RECENT_SEARCHES } from "./recent-searches-storage";
 
-// One recommendations controller per slot declared in lib/recommendations.ts.
+// One recommendations controller per slot declared in lib/recommendations.ts. Slots without an ID are skipped: Headless
+// rejects an empty slot ID, and that would break every page that shows recommendations.
 const recommendationControllers = Object.fromEntries(
-  Object.entries(recommendationSlots).map(([key, slotId]) => [
-    key,
-    defineRecommendations({ options: { slotId: slotId! } }),
-  ]),
+  Object.entries(recommendationSlots).flatMap(([key, slotId]) =>
+    slotId ? [[key, defineRecommendations({ options: { slotId } })]] : [],
+  ),
 ) as Record<RecommendationSlot, ReturnType<typeof defineRecommendations>>;
 
 export const defaultContext: {
@@ -65,6 +68,8 @@ export default {
     sort: defineSort(),
     pagination: definePagination(),
     productView: defineProductView(),
+    breadcrumbManager: defineBreadcrumbManager(),
+    recentQueriesList: defineRecentQueriesList({ options: { maxLength: MAX_RECENT_SEARCHES } }),
     ...recommendationControllers,
   },
 } satisfies CommerceEngineDefinitionOptions;

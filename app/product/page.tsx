@@ -1,38 +1,35 @@
-import ProductView from "@/components/product-view";
+import ProductDetails from "@/components/product/product-details";
+import ProductUnavailable from "@/components/product/product-unavailable";
 import { StandaloneProvider } from "@/components/providers/providers";
+import RecommendationSlots from "@/components/recommendations/recommendation-slots";
 import { fetchCoveoStaticState } from "@/lib/fetch-coveo-static-state";
+import { findProduct } from "@/lib/find-product";
 
-export default async function ProductPage({
-  searchParams,
-}: {
-  searchParams: { [key: string]: string | string[] | undefined };
-}) {
-  const productId = searchParams.id?.toString() || "";
-  const productName = searchParams.name?.toString() || "";
-  const productPrice = searchParams.price ? parseFloat(searchParams.price.toString()) : 0;
+type SearchParams = { [key: string]: string | string[] | undefined };
 
-  const { navigatorContext, staticState } = await fetchCoveoStaticState("standaloneEngineDefinition");
+const first = (value: string | string[] | undefined) => (Array.isArray(value) ? value[0] : value)?.trim() ?? "";
 
+export default async function ProductPage({ searchParams }: { searchParams: SearchParams }) {
+  const id = first(searchParams.id);
+  const lookup = await findProduct(id, first(searchParams.name));
+
+  if (lookup.status !== "found") {
+    return <ProductUnavailable reason={lookup.status} />;
+  }
+
+  const { staticState, navigatorContext } = await fetchCoveoStaticState("standaloneEngineDefinition", {
+    url: "/product",
+  });
+
+  // The key starts a fresh engine for each product, so going from one product page to another sends a new view event.
   return (
-    <div>
-      <h2>Product Page </h2>
-      <br />
-      {productId ? (
-        <div>
-          <p>Product ID: {productId}</p>
-          {productName && <p>Product Name: {productName}</p>}
-          {productPrice > 0 && <p>Product Price: ${productPrice.toFixed(2)}</p>}
-        </div>
-      ) : (
-        <p>No product ID provided</p>
-      )}
-      <br />
-      This is a potential product page. The purpose of this page in the demo is to trigger a product view event.
-      <br />
-      In a real life scenario, this page would be populated using a PIM or CMS
-      <StandaloneProvider navigatorContext={navigatorContext.marshal} staticState={staticState}>
-        <ProductView productId={productId} name={productName} price={productPrice} />
+    <div key={id} className="space-y-12">
+      <StandaloneProvider staticState={staticState} navigatorContext={navigatorContext.marshal}>
+        <ProductDetails product={lookup.product} />
       </StandaloneProvider>
+      <RecommendationSlots slots={["viewedTogetherPdp"]} url="/product" productId={id} />
     </div>
   );
 }
+
+export const dynamic = "force-dynamic";

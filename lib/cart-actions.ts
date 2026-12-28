@@ -3,6 +3,7 @@
 import { Product, CartInitialState } from "@coveo/headless-react/ssr-commerce";
 import { cookies } from "next/headers";
 import { v4 as uuidv4 } from "uuid";
+import { getCurrentPrice } from "./product";
 
 // This file provides mock server-side actions for managing a shopping cart.
 // It uses cookies to store cart items and provides functions to manipulate the cart.
@@ -85,7 +86,7 @@ export async function addToCart(product: Product, quantity: number = 1): Promise
     const simplifiedProduct = {
       ec_product_id: productId,
       ec_name: product.ec_name ?? "",
-      ec_price: product.ec_price ?? 0,
+      ec_price: getCurrentPrice(product),
       ec_images: product.ec_images ?? [],
     };
     cartItems.push({ product: simplifiedProduct, quantity });
